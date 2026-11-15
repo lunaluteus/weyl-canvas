@@ -1,0 +1,32 @@
+\documentclass[border=3pt]{standalone}
+\usepackage{tikz}
+\begin{document}
+\definecolor{wc1}{HTML}{242933}
+\definecolor{wc0}{HTML}{FFFFFF}
+\begin{tikzpicture}[x=1cm,y=1cm,line cap=round,line join=round,>=stealth]
+\clip (-1.053,1.053) rectangle (1.053,-1.053);
+\fill[wc0, opacity=1.00] (-2.000,0.000) -- (-1.000,1.732) -- (-3.000,1.732) -- cycle;
+\fill[wc0, opacity=1.00] (-2.000,0.000) -- (-3.000,-1.732) -- (-1.000,-1.732) -- cycle;
+\fill[wc0, opacity=1.00] (-1.000,-1.732) -- (0.000,0.000) -- (-2.000,0.000) -- cycle;
+\fill[wc0, opacity=1.00] (-1.000,1.732) -- (-2.000,0.000) -- (0.000,0.000) -- cycle;
+\fill[wc0, opacity=1.00] (0.000,0.000) -- (1.000,1.732) -- (-1.000,1.732) -- cycle;
+\fill[wc0, opacity=1.00] (0.000,0.000) -- (-1.000,-1.732) -- (1.000,-1.732) -- cycle;
+\fill[wc0, opacity=1.00] (1.000,-1.732) -- (2.000,0.000) -- (0.000,0.000) -- cycle;
+\fill[wc0, opacity=1.00] (1.000,1.732) -- (0.000,0.000) -- (2.000,0.000) -- cycle;
+\fill[wc0, opacity=1.00] (2.000,0.000) -- (3.000,1.732) -- (1.000,1.732) -- cycle;
+\fill[wc0, opacity=1.00] (2.000,0.000) -- (1.000,-1.732) -- (3.000,-1.732) -- cycle;
+\draw[wc1, opacity=1.00, line width=0.37pt] (-1.000,1.732) -- (-2.000,0.000);
+\draw[wc1, opacity=1.00, line width=0.37pt] (0.000,0.000) -- (-1.000,-1.732);
+\draw[wc1, opacity=1.00, line width=0.37pt] (-2.000,0.000) -- (0.000,0.000);
+\draw[wc1, opacity=1.00, line width=0.37pt] (-2.000,0.000) -- (-1.000,-1.732);
+\draw[wc1, opacity=1.00, line width=0.37pt] (1.000,1.732) -- (0.000,0.000);
+\draw[wc1, opacity=1.00, line width=0.37pt] (-1.000,1.732) -- (0.000,0.000);
+\draw[wc1, opacity=1.00, line width=0.37pt] (2.000,0.000) -- (1.000,-1.732);
+\draw[wc1, opacity=1.00, line width=0.37pt] (0.000,0.000) -- (2.000,0.000);
+\draw[wc1, opacity=1.00, line width=0.37pt] (0.000,0.000) -- (1.000,-1.732);
+\draw[wc1, opacity=1.00, line width=0.37pt] (1.000,1.732) -- (2.000,0.000);
+\fill[wc1, opacity=1.00] (0.000,0.000) circle (0.032);
+\node[inner sep=0pt, font=\fontsize{19.17pt}{23.00pt}\selectfont] at (-1.105,0.526) {$W$};
+\node[inner sep=0pt, font=\fontsize{19.17pt}{23.00pt}\selectfont] at (0.684,0.000) {$\lambda$};
+\end{tikzpicture}
+\end{document}

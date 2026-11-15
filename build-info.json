@@ -1,0 +1,6 @@
+{
+  "source_repository": "lunaluteus/weyl-canvas",
+  "source_commit": "b2b5a35c6b322781f487d6b9df33f4747aaeb100",
+  "pull_request": "https://github.com/sun123zxy/weyl-canvas/pull/1",
+  "build_command": "npm run build -- --base=./"
+}
