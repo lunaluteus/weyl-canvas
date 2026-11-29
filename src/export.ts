@@ -65,6 +65,8 @@ export function buildTikz(
 
   for (const facet of diagram.facets) {
     const style = resolveFacetStyle(facet, styles, defaults);
+    // PDF draws zero-width strokes as hairlines.
+    if (style.weight <= 0) continue;
     if (region && !pointsIntersectRegion(diagram.system, [facet.from, facet.to], region, style.weight / 2)) continue;
     const from = tikzPoint(diagram.system, facet.from);
     const to = tikzPoint(diagram.system, facet.to);
