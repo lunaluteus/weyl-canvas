@@ -131,10 +131,10 @@ function StyleColorOpacityControl({
       opacity={opacity}
       opacityFallback={opacityFallback}
       onColorToggle={(enabled) => {
-        patchStyleMap(styles, onChange, mapKey, ids, (style) => enabled ? { ...style, [colorKey]: color ?? colorFallback } : omitStyleField(style, colorKey));
+        patchStyleMap(styles, onChange, mapKey, ids, (style) => toggleStyleOverride(style, colorKey, enabled, color ?? colorFallback));
       }}
       onOpacityToggle={(enabled) => {
-        patchStyleMap(styles, onChange, mapKey, ids, (style) => enabled ? { ...style, [opacityKey]: opacity ?? opacityFallback } : omitStyleField(style, opacityKey));
+        patchStyleMap(styles, onChange, mapKey, ids, (style) => toggleStyleOverride(style, opacityKey, enabled, opacity));
       }}
       onColorChange={(nextColor) => patchStyleMap(styles, onChange, mapKey, ids, (style) => ({ ...style, [colorKey]: nextColor }))}
       onOpacityChange={(nextOpacity) => patchStyleMap(styles, onChange, mapKey, ids, (style) => ({ ...style, [opacityKey]: nextOpacity }))}
@@ -165,18 +165,19 @@ function StyleNumberField({
   slider?: boolean;
 }) {
   const entries = styleEntries(styles, mapKey, ids);
+  const value = mixedStyleNumber(entries, fieldKey, fallback);
   return (
     <OptionalNumberField
       label={label}
       state={optionalState(entries, fieldKey)}
-      value={mixedStyleNumber(entries, fieldKey, fallback)}
+      value={value}
       fallback={fallback}
       min={min}
       max={max}
       step={step}
       slider={slider}
       onToggle={(enabled) => {
-        patchStyleMap(styles, onChange, mapKey, ids, (style) => enabled ? { ...style, [fieldKey]: mixedStyleNumber(entries, fieldKey, fallback) ?? fallback } : omitStyleField(style, fieldKey));
+        patchStyleMap(styles, onChange, mapKey, ids, (style) => toggleStyleOverride(style, fieldKey, enabled, value));
       }}
       onChange={(value) => patchStyleMap(styles, onChange, mapKey, ids, (style) => ({ ...style, [fieldKey]: value }))}
     />
@@ -255,7 +256,11 @@ function styleField(entry: StyleEntry, key: StyleFieldKey) {
   return (entry as Record<string, unknown>)[key];
 }
 
-function omitStyleField(entry: StyleEntry, key: StyleFieldKey): StyleEntry {
+function toggleStyleOverride(entry: StyleEntry, key: ColorKey | NumberKey, enabled: boolean, initialValue: string | number): StyleEntry {
+  if (enabled) {
+    return styleField(entry, key) === undefined ? { ...entry, [key]: initialValue } : entry;
+  }
+
   const next = { ...entry } as Record<string, unknown>;
   delete next[key];
   return next as StyleEntry;
