@@ -19,9 +19,12 @@ export function CopyModal({
   onClose: () => void;
 }) {
   const [status, setStatus] = useState("Ready to copy");
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   useEffect(() => {
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) dialog.showModal();
     textareaRef.current?.focus();
     textareaRef.current?.select();
   }, [code]);
@@ -47,11 +50,22 @@ export function CopyModal({
   };
 
   return (
-    <div className="modalBackdrop" role="presentation" onMouseDown={onClose}>
-      <section className="copyModal" role="dialog" aria-modal="true" aria-label={title} onMouseDown={(event) => event.stopPropagation()}>
+    <dialog
+      ref={dialogRef}
+      className="modalBackdrop"
+      aria-label={title}
+      onClose={onClose}
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) {
+          event.preventDefault();
+          event.currentTarget.close();
+        }
+      }}
+    >
+      <section className="copyModal">
         <header className="modalHeader">
           <h2>{title}</h2>
-          <button type="button" onClick={onClose}>Close</button>
+          <button type="button" onClick={() => dialogRef.current?.close()}>Close</button>
         </header>
         <div className={previewSvg ? "modalBody withPreview" : "modalBody"}>
           {previewSvg && (
@@ -67,6 +81,6 @@ export function CopyModal({
           </div>
         </footer>
       </section>
-    </div>
+    </dialog>
   );
 }
