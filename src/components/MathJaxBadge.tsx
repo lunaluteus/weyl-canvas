@@ -1,12 +1,17 @@
-export type MathJaxLoadStatus = "loading" | "ready";
+export type MathJaxLoadStatus = "loading" | "ready" | "unavailable";
+
+const statusText: Record<MathJaxLoadStatus, string> = {
+  loading: "Loading MathJax",
+  ready: "MathJax ready",
+  unavailable: "MathJax unavailable",
+};
 
 export function MathJaxBadge({ status }: { status: MathJaxLoadStatus }) {
-  const text = status === "ready" ? "MathJax ready" : "Loading MathJax";
 
   return (
     <div className={`mathJaxBadge ${status}`} role="status" aria-live="polite">
       <span className="statusDot" />
-      {text}
+      {statusText[status]}
     </div>
   );
 }

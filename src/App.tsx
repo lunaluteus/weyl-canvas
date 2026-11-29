@@ -56,9 +56,13 @@ export function App() {
   const lastClick = useRef<{ time: number; item: SelectionItem } | null>(null);
   useEffect(() => {
     let cancelled = false;
-    ensureMathJaxReady().then(() => {
-      if (!cancelled) setMathJaxStatus("ready");
-    });
+    ensureMathJaxReady()
+      .then(() => {
+        if (!cancelled) setMathJaxStatus("ready");
+      })
+      .catch(() => {
+        if (!cancelled) setMathJaxStatus("unavailable");
+      });
 
     return () => {
       cancelled = true;
