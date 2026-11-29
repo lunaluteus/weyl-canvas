@@ -40,7 +40,6 @@ export function App() {
     resetView,
     zoomIn,
     zoomOut,
-    onWheel,
   } = useCanvasView();
   const [exportModal, setExportModal] = useState<ExportModal | undefined>();
   const [mathJaxStatus, setMathJaxStatus] = useState<MathJaxLoadStatus>("loading");
@@ -185,7 +184,6 @@ export function App() {
           exportRegion={exportRegion}
           editorCheckerboard={editorCheckerboard}
           showReferenceVectors={showReferenceVectors}
-          onWheel={onWheel}
           onPointerDown={onCanvasPointerDown}
           onPointerMove={onCanvasPointerMove}
           onPointerUp={onCanvasPointerUp}

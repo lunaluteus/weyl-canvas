@@ -1,4 +1,4 @@
-import type { PointerEvent as ReactPointerEvent, RefObject, WheelEvent as ReactWheelEvent } from "react";
+import type { PointerEvent as ReactPointerEvent, RefObject } from "react";
 import { referenceVectorWeight } from "../referenceVectors";
 import {
   AlcoveLayer,
@@ -23,7 +23,6 @@ export function Canvas({
   exportRegion,
   editorCheckerboard,
   showReferenceVectors,
-  onWheel,
   onPointerDown,
   onPointerMove,
   onPointerUp,
@@ -39,7 +38,6 @@ export function Canvas({
   exportRegion: ExportRegion;
   editorCheckerboard: boolean;
   showReferenceVectors: boolean;
-  onWheel: (event: ReactWheelEvent<SVGSVGElement>) => void;
   onPointerDown: (event: ReactPointerEvent<SVGSVGElement>) => void;
   onPointerMove: (event: ReactPointerEvent<SVGSVGElement>) => void;
   onPointerUp: (event: ReactPointerEvent<SVGSVGElement>) => void;
@@ -52,7 +50,6 @@ export function Canvas({
         width={size.width}
         height={size.height}
         viewBox={`0 0 ${size.width} ${size.height}`}
-        onWheel={onWheel}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}

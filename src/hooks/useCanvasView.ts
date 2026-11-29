@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { WheelEvent as ReactWheelEvent } from "react";
 import { clamp } from "../utils";
-import type { Vec2, View } from "../types";
+import type { View } from "../types";
 
 const minZoom = 0.35;
 const maxZoom = 5;
@@ -61,26 +60,32 @@ export function useCanvasView() {
     setView((current) => ({ ...current, zoom: clamp(current.zoom * factor, minZoom, maxZoom) }));
   }, []);
 
-  const screenPoint = useCallback((event: ReactWheelEvent): Vec2 => {
-    const rect = svgRef.current!.getBoundingClientRect();
-    return { x: event.clientX - rect.left, y: event.clientY - rect.top };
-  }, []);
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
 
-  const onWheel = useCallback((event: ReactWheelEvent) => {
-    event.preventDefault();
-    const point = screenPoint(event);
-    const factor = event.deltaY > 0 ? 0.9 : 1.1;
-    setView((current) => {
-      const nextZoom = clamp(current.zoom * factor, minZoom, maxZoom);
-      const worldX = (point.x - current.tx) / current.zoom;
-      const worldY = (point.y - current.ty) / current.zoom;
-      return {
-        zoom: nextZoom,
-        tx: point.x - worldX * nextZoom,
-        ty: point.y - worldY * nextZoom,
-      };
-    });
-  }, [screenPoint]);
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const rect = svg.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      const factor = event.deltaY > 0 ? 0.9 : 1.1;
+      setView((current) => {
+        const nextZoom = clamp(current.zoom * factor, minZoom, maxZoom);
+        const worldX = (x - current.tx) / current.zoom;
+        const worldY = (y - current.ty) / current.zoom;
+        return {
+          zoom: nextZoom,
+          tx: x - worldX * nextZoom,
+          ty: y - worldY * nextZoom,
+        };
+      });
+    };
+
+    // React's passive wheel listener cannot cancel page scrolling.
+    svg.addEventListener("wheel", onWheel, { passive: false });
+    return () => svg.removeEventListener("wheel", onWheel);
+  }, []);
 
   return {
     canvasRef,
@@ -91,6 +96,5 @@ export function useCanvasView() {
     resetView,
     zoomIn: () => zoomBy(1.12),
     zoomOut: () => zoomBy(1 / 1.12),
-    onWheel,
   };
 }
