@@ -77,7 +77,9 @@ function waitForMathJax() {
 }
 
 async function pollForMathJax() {
-  while (true) {
+  const deadline = performance.now() + 15_000;
+  const script = document.getElementById("mathjax-script");
+  while (performance.now() < deadline && script?.dataset.failed !== "true") {
     const mathJax = (window as MathJaxWindow).MathJax;
     if (isReadyMathJax(mathJax)) {
       await mathJax.startup?.promise;
@@ -85,6 +87,7 @@ async function pollForMathJax() {
     }
     await delay(50);
   }
+  throw new Error("MathJax could not be loaded.");
 }
 
 function delay(ms: number) {
