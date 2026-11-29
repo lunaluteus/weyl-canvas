@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { darkColorPresets, lightColorPresets } from "../constants";
 import { visualRanges } from "../visualSpec";
@@ -239,18 +239,8 @@ function NumberInput({
   slider: boolean;
   onChange: (value: number) => void;
 }) {
-  if (!slider) {
-    return (
-      <input
-        type="number"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(event) => onChange(Number(event.currentTarget.value))}
-      />
-    );
-  }
+  const number = <NumericInput value={value} min={min} max={max} step={step} onChange={onChange} />;
+  if (!slider) return number;
 
   return (
     <div className="sliderInput">
@@ -262,15 +252,34 @@ function NumberInput({
         value={value}
         onChange={(event) => onChange(Number(event.currentTarget.value))}
       />
-      <input
-        type="number"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(event) => onChange(Number(event.currentTarget.value))}
-      />
+      {number}
     </div>
+  );
+}
+
+function NumericInput({ value, onChange, ...attributes }: {
+  value: number;
+  onChange: (value: number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  "aria-label"?: string;
+}) {
+  const [incomplete, setIncomplete] = useState(false);
+
+  return (
+    <input
+      {...attributes}
+      type="number"
+      value={incomplete ? "" : value}
+      onChange={(event) => {
+        const next = event.currentTarget.valueAsNumber;
+        const valid = Number.isFinite(next);
+        setIncomplete(!valid);
+        if (valid) onChange(next);
+      }}
+      onBlur={() => setIncomplete(false)}
+    />
   );
 }
 
@@ -396,19 +405,17 @@ function ToggleRow({
 function PositionInput({ value, onChange }: { value: Vec2; onChange: (value: Vec2) => void }) {
   return (
     <div className="compactPair">
-      <input
-        type="number"
+      <NumericInput
         {...visualRanges.labelOffset}
         value={value.x}
         aria-label="Label X"
-        onChange={(event) => onChange({ ...value, x: Number(event.currentTarget.value) })}
+        onChange={(x) => onChange({ ...value, x })}
       />
-      <input
-        type="number"
+      <NumericInput
         {...visualRanges.labelOffset}
         value={value.y}
         aria-label="Label Y"
-        onChange={(event) => onChange({ ...value, y: Number(event.currentTarget.value) })}
+        onChange={(y) => onChange({ ...value, y })}
       />
     </div>
   );
