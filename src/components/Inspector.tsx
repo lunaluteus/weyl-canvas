@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { SelectionItem } from "../types";
 import { useEditorStore } from "../store";
 import { DefaultPanel } from "./DefaultPanel";
 import { GlobalPanel } from "./GlobalPanel";
@@ -18,11 +19,15 @@ export function Inspector({
   const onDefaultStylesChange = useEditorStore((state) => state.setDefaultStyles);
   const [tab, setTab] = useState<InspectorTab>("selected");
   const selectedKind = selection[0]?.kind;
-  const selectionKey = selection.map((item) => `${item.kind}:${item.id}`).join("|");
+  const previousSelection = useRef<SelectionItem[]>([]);
 
   useEffect(() => {
-    if (selection.length > 0) setTab("selected");
-  }, [selection.length, selectionKey]);
+    const previous = previousSelection.current;
+    if (selection.some(({ kind, id }) => !previous.some((item) => item.kind === kind && item.id === id))) {
+      setTab("selected");
+    }
+    previousSelection.current = selection;
+  }, [selection]);
 
   return (
     <aside className="inspector">
