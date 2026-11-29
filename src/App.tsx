@@ -94,7 +94,7 @@ export function App() {
   }, [setSelection]);
 
   const onCanvasPointerDown = useCallback((event: ReactPointerEvent<SVGSVGElement>) => {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || pan.current) return;
     pan.current = {
       pointerId: event.pointerId,
       x: event.clientX,
@@ -143,6 +143,12 @@ export function App() {
       pan.current = null;
     }
   }, [clearSelection, select]);
+
+  const onCanvasPointerCancel = useCallback((event: ReactPointerEvent<SVGSVGElement>) => {
+    if (pan.current?.pointerId !== event.pointerId) return;
+    pan.current = null;
+    lastClick.current = null;
+  }, []);
 
   const openSvgExport = useCallback(() => {
     if (!svgRef.current) return;
@@ -201,6 +207,7 @@ export function App() {
           onPointerDown={onCanvasPointerDown}
           onPointerMove={onCanvasPointerMove}
           onPointerUp={onCanvasPointerUp}
+          onPointerCancel={onCanvasPointerCancel}
         />
 
         <Inspector onUseCurrentView={useCurrentViewAsExportRegion} />

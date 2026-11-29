@@ -26,6 +26,7 @@ export function Canvas({
   onPointerDown,
   onPointerMove,
   onPointerUp,
+  onPointerCancel,
 }: {
   canvasRef: RefObject<HTMLDivElement | null>;
   svgRef: RefObject<SVGSVGElement | null>;
@@ -41,6 +42,7 @@ export function Canvas({
   onPointerDown: (event: ReactPointerEvent<SVGSVGElement>) => void;
   onPointerMove: (event: ReactPointerEvent<SVGSVGElement>) => void;
   onPointerUp: (event: ReactPointerEvent<SVGSVGElement>) => void;
+  onPointerCancel: (event: ReactPointerEvent<SVGSVGElement>) => void;
 }) {
   return (
     <div className="canvasPanel" ref={canvasRef}>
@@ -53,7 +55,8 @@ export function Canvas({
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
+        onPointerCancel={onPointerCancel}
+        onLostPointerCapture={onPointerCancel}
       >
         <SvgDefs />
         <rect
