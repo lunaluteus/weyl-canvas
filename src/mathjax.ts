@@ -82,8 +82,20 @@ async function pollForMathJax() {
   while (performance.now() < deadline && script?.dataset.failed !== "true") {
     const mathJax = (window as MathJaxWindow).MathJax;
     if (isReadyMathJax(mathJax)) {
-      await mathJax.startup?.promise;
-      return mathJax;
+      let timeout: number | undefined;
+      try {
+        await Promise.race([
+          mathJax.startup?.promise,
+          new Promise<never>((_, reject) => {
+            timeout = window.setTimeout(() => {
+              reject(new Error("MathJax startup timed out."));
+            }, deadline - performance.now());
+          }),
+        ]);
+        return mathJax;
+      } finally {
+        window.clearTimeout(timeout);
+      }
     }
     await delay(50);
   }
