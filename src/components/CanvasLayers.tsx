@@ -223,17 +223,18 @@ function MathLabel({ latex, anchor, offset, size, system, selected }: { latex: s
   const x = point.x + offset.x;
   const y = point.y + offset.y;
 
-  if (status === "error") {
-    return (
-      <text className={selected ? "labelText selected" : "labelText error"} x={x} y={y}>
-        {latex}
-      </text>
-    );
-  }
-
   if (status !== "ready") {
+    const errorClass = selected ? "selected" : "error";
+    const textClass = status === "error" ? errorClass : "muted";
     return (
-      <text className="labelText muted" x={x} y={y}>
+      <text
+        className={`labelText ${textClass}`}
+        x={x}
+        y={y}
+        fontSize={15}
+        dominantBaseline="central"
+        textAnchor="middle"
+      >
         {latex}
       </text>
     );

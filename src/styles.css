@@ -216,9 +216,6 @@ button.compact {
 }
 
 .labelText {
-  font-size: 15px;
-  dominant-baseline: central;
-  text-anchor: middle;
   pointer-events: none;
 }
 
