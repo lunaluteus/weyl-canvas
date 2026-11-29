@@ -71,7 +71,17 @@ export function App() {
 
   useEffect(() => {
     lastClick.current = null;
-  }, [rootSystemType]);
+    const objects = {
+      alcove: diagram.alcoves,
+      facet: diagram.facets,
+      wall: diagram.walls,
+      vertex: diagram.vertices,
+    };
+    setSelection((current) => {
+      const visible = current.filter(({ kind, id }) => objects[kind].some((object) => object.id === id));
+      return visible.length === current.length ? current : visible;
+    });
+  }, [diagram, setSelection]);
 
   const select = useCallback((item: SelectionItem, additive: boolean) => {
     setSelection((current) => {
