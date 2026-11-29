@@ -194,6 +194,23 @@ try {
   assert.match(tikz, /\$s_1\$/, "TikZ export should preserve facet LaTeX labels.");
 
   const { initialDefaultStyles } = await import(`file://${path.join(tempDir, "constants.mjs").replaceAll("\\", "/")}`);
+  const tikzWithHiddenFacets = buildTikz(diagram, {
+    alcoves: {},
+    facetOverrides: { [styledFacet.id]: { weight: 0, label: { latex: "s_1" } } },
+    wallDefaults: { [styledWall.id]: { weight: 2 } },
+    vertices: {},
+  }, undefined, {
+    ...initialDefaultStyles,
+    facet: { ...initialDefaultStyles.facet, weight: 0 },
+  });
+  assert.doesNotMatch(tikzWithHiddenFacets, /line width=0\.00pt/, "Zero-width facets should stay hidden in TikZ.");
+  assert.equal(
+    tikzWithHiddenFacets.split("\n").filter((line) => line.startsWith("\\draw[")).length,
+    diagram.facets.filter((facet) => facet.wallId === styledWall.id).length - 1,
+    "Only the visible facets on the styled wall should be drawn.",
+  );
+  assert.match(tikzWithHiddenFacets, /\$s_1\$/, "A hidden facet can still have a visible label.");
+
   const labelRegion = { x: -10, y: -100, width: 20, height: 20 };
   const labelCases = [
     { kind: "alcove", map: "alcoves", id: styledAlcove.id, anchor: rank2.centroid(styledAlcove.vertices) },
