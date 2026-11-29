@@ -150,20 +150,17 @@ export function OptionalNumberField({
 export function OptionalPositionField({
   state,
   value,
-  fallback,
   onToggle,
   onChange,
 }: {
   state: ToggleState;
-  value?: Vec2;
-  fallback: Vec2;
+  value: Partial<Vec2>;
   onToggle: (enabled: boolean) => void;
-  onChange: (value: Vec2) => void;
+  onChange: (change: Partial<Vec2>) => void;
 }) {
-  const current = value ?? fallback;
   return (
     <ToggleRow label="Position" state={state} onToggle={onToggle}>
-      <PositionInput value={current} onChange={onChange} />
+      <PositionInput value={value} onChange={onChange} />
     </ToggleRow>
   );
 }
@@ -172,7 +169,7 @@ export function PositionField({ value, onChange }: { value: Vec2; onChange: (val
   return (
     <label className="field">
       <span>Position</span>
-      <PositionInput value={value} onChange={onChange} />
+      <PositionInput value={value} onChange={(change) => onChange({ ...value, ...change })} />
     </label>
   );
 }
@@ -286,7 +283,11 @@ export function LabelFields({
   onPatch: (update: (label: Label) => Label) => void;
 }) {
   const latex = commonValue(labels.map((label) => label?.latex));
-  const offsetValue = commonOffset(labels);
+  const offsets = labels.map((label) => label?.offset ?? defaults.offset);
+  const offsetValue = {
+    x: commonValue(offsets.map(({ x }) => x)),
+    y: commonValue(offsets.map(({ y }) => y)),
+  };
   const sizeValue = commonValue(labels.map((label) => label?.size));
   const latexState = fieldState(labels, "latex");
   const offsetState = fieldState(labels, "offset");
@@ -319,9 +320,11 @@ export function LabelFields({
       <OptionalPositionField
         state={offsetState}
         value={offsetValue}
-        fallback={defaults.offset}
         onToggle={(enabled) => onPatch((label) => enabled ? { ...label, offset: label.offset ?? defaults.offset } : omitLabelField(label, "offset"))}
-        onChange={(offset) => onPatch((label) => ({ ...label, offset }))}
+        onChange={(change) => onPatch((label) => ({
+          ...label,
+          offset: { ...(label.offset ?? defaults.offset), ...change },
+        }))}
       />
       <OptionalNumberField
         label="Size"
@@ -393,22 +396,24 @@ function ToggleRow({
   );
 }
 
-function PositionInput({ value, onChange }: { value: Vec2; onChange: (value: Vec2) => void }) {
+function PositionInput({ value, onChange }: { value: Partial<Vec2>; onChange: (change: Partial<Vec2>) => void }) {
   return (
     <div className="compactPair">
       <input
         type="number"
         {...visualRanges.labelOffset}
-        value={value.x}
+        value={value.x ?? ""}
+        placeholder="Mixed"
         aria-label="Label X"
-        onChange={(event) => onChange({ ...value, x: Number(event.currentTarget.value) })}
+        onChange={(event) => onChange({ x: Number(event.currentTarget.value) })}
       />
       <input
         type="number"
         {...visualRanges.labelOffset}
-        value={value.y}
+        value={value.y ?? ""}
+        placeholder="Mixed"
         aria-label="Label Y"
-        onChange={(event) => onChange({ ...value, y: Number(event.currentTarget.value) })}
+        onChange={(event) => onChange({ y: Number(event.currentTarget.value) })}
       />
     </div>
   );
@@ -430,11 +435,4 @@ function commonValue<T>(values: T[]): T | undefined {
   if (values.length === 0) return undefined;
   const first = values[0];
   return values.every((value) => value === first) ? first : undefined;
-}
-
-function commonOffset(labels: (Label | undefined)[]): Vec2 | undefined {
-  const offsets = labels.map((label) => label?.offset);
-  if (!offsets.every(Boolean)) return undefined;
-  const first = offsets[0]!;
-  return offsets.every((offset) => offset!.x === first.x && offset!.y === first.y) ? first : undefined;
 }
