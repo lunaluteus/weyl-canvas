@@ -230,6 +230,23 @@ try {
   assert.match(edgeLabel, /at \(-0\.158,1\.184\) \{\$x\$\};/,
     "TikZ should let the clip path retain visible text even when its center lies outside the region.");
 
+  const edgeRegion = { x: 10, y: 3, width: 10, height: 10 };
+  const clippedMarks = buildTikz({
+    ...diagram,
+    alcoves: [],
+    facets: [styledFacet],
+    vertices: [labeledVertex],
+  }, {
+    alcoves: {},
+    facetOverrides: { [styledFacet.id]: { weight: 10 } },
+    wallDefaults: {},
+    vertices: { [labeledVertex.id]: { size: 18 } },
+  }, edgeRegion);
+  assert.match(clippedMarks, /line width=3\.74pt/,
+    "TikZ should keep the edge of a thick stroke whose centerline is outside the crop.");
+  assert.match(clippedMarks, /\(0\.000,0\.000\) circle \(0\.237\)/,
+    "TikZ should keep part of a vertex whose center is outside the crop.");
+
   const tikzWithOverlay = buildTikz(diagram, {
     alcoves: {},
     facetOverrides: {},
