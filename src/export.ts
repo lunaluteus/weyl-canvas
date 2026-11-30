@@ -45,7 +45,8 @@ export function buildTikz(
   }
 
   const colorName = (hex: string) => {
-    const normalized = hex.replace("#", "").toUpperCase();
+    const raw = hex.replace("#", "").toUpperCase();
+    const normalized = raw.length === 3 ? raw.split("").map((c) => c + c).join("") : raw;
     if (!colorNames.has(normalized)) {
       const name = `wc${colorNames.size}`;
       colorNames.set(normalized, name);
@@ -64,8 +65,9 @@ export function buildTikz(
   }
 
   for (const facet of diagram.facets) {
-    if (region && !pointsIntersectRegion(diagram.system, [facet.from, facet.to], region)) continue;
     const style = resolveFacetStyle(facet, styles, defaults);
+    if (style.opacity <= 0 || style.weight <= 0) continue;
+    if (region && !pointsIntersectRegion(diagram.system, [facet.from, facet.to], region, style.weight / 2)) continue;
     const from = tikzPoint(diagram.system, facet.from);
     const to = tikzPoint(diagram.system, facet.to);
     lines.push(`\\draw[${colorName(style.color)}, opacity=${style.opacity.toFixed(2)}, line width=${tikzLineWidth(style.weight)}pt] ${from} -- ${to};`);
@@ -73,7 +75,8 @@ export function buildTikz(
 
   for (const vertex of diagram.vertices) {
     const style = resolveVertexStyle(styles.vertices[vertex.id], defaults);
-    if (region && !pointsIntersectRegion(diagram.system, [vertex.coord], region)) continue;
+    if (style.opacity <= 0 || style.size <= 0) continue;
+    if (region && !pointsIntersectRegion(diagram.system, [vertex.coord], region, style.size)) continue;
     lines.push(`\\fill[${colorName(style.color)}, opacity=${style.opacity.toFixed(2)}] ${tikzPoint(diagram.system, vertex.coord)} circle (${svgToTikzLength(style.size).toFixed(3)});`);
   }
 
@@ -174,14 +177,14 @@ function removeClassToken(node: Element, token: string) {
   }
 }
 
-function pointsIntersectRegion(system: Rank2System, points: Vec2[], region: ExportRegion) {
+function pointsIntersectRegion(system: Rank2System, points: Vec2[], region: ExportRegion, margin = 0) {
   const projected = points.map((point) => coweightToSvg(system, point));
   const minX = Math.min(...projected.map((point) => point.x));
   const maxX = Math.max(...projected.map((point) => point.x));
   const minY = Math.min(...projected.map((point) => point.y));
   const maxY = Math.max(...projected.map((point) => point.y));
-  return maxX >= region.x &&
-    minX <= region.x + region.width &&
-    maxY >= region.y &&
-    minY <= region.y + region.height;
+  return maxX + margin >= region.x &&
+    minX - margin <= region.x + region.width &&
+    maxY + margin >= region.y &&
+    minY - margin <= region.y + region.height;
 }

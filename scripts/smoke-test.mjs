@@ -260,6 +260,59 @@ try {
     vertices: {},
   }, opacityDefaults).opacity, 0.7, "Wall opacity should remain the fallback for facet opacity.");
 
+  const zeroDefaults = {
+    alcove: { ...initialDefaultStyles.alcove, fillOpacity: 0 },
+    facet: { ...initialDefaultStyles.facet, colorOpacity: 0 },
+    vertex: { ...initialDefaultStyles.vertex, colorOpacity: 0 },
+  };
+  const zeroTikz = buildTikz(diagram, {
+    alcoves: {},
+    facetOverrides: { [styledFacet.id]: { weight: 0, colorOpacity: 1, color: "#123" } },
+    wallDefaults: {},
+    vertices: { [labeledVertex.id]: { size: 0, colorOpacity: 1, color: "#456" } },
+  }, undefined, zeroDefaults);
+  assert.doesNotMatch(zeroTikz, /\\fill|\\draw|\\definecolor/,
+    "TikZ should omit zero-opacity and zero-size geometry along with unused color definitions.");
+
+  const emptyStyles = { alcoves: {}, facetOverrides: {}, wallDefaults: {}, vertices: {} };
+  const vertexOrigin = metrics.coweightToSvg(diagram.system, labeledVertex.coord);
+  const borderVertexRegion = { x: vertexOrigin.x + 1, y: vertexOrigin.y - 10, width: 20, height: 20 };
+  const hiddenOthers = {
+    alcove: { ...initialDefaultStyles.alcove, fillOpacity: 0 },
+    facet: { ...initialDefaultStyles.facet, colorOpacity: 0 },
+    vertex: { ...initialDefaultStyles.vertex, colorOpacity: 0 },
+  };
+  const overlappingVertexTikz = buildTikz(diagram, {
+    ...emptyStyles,
+    vertices: { [labeledVertex.id]: { color: "#f0a", colorOpacity: 1, size: 4 } },
+  }, borderVertexRegion, hiddenOthers);
+  assert.match(overlappingVertexTikz, /\\definecolor\{wc\d+\}\{HTML\}\{FF00AA\}/,
+    "TikZ should expand 3-digit hex colors to 6 uppercase hex digits.");
+  assert.match(overlappingVertexTikz, /\\fill\[wc\d+, opacity=1\.00\] \(0\.000,0\.000\) circle /,
+    "TikZ should retain vertices whose disc overlaps the export region.");
+
+  const nonOverlappingVertexTikz = buildTikz(diagram, {
+    ...emptyStyles,
+    vertices: { [labeledVertex.id]: { color: "#f0a", colorOpacity: 1, size: 0.5 } },
+  }, borderVertexRegion, hiddenOthers);
+  assert.doesNotMatch(nonOverlappingVertexTikz, /\\fill/,
+    "TikZ should still omit vertices whose disc falls completely outside the export region.");
+
+  const borderFacetRegion = { x: 20, y: 2, width: 20, height: 20 };
+  const overlappingFacetTikz = buildTikz(diagram, {
+    ...emptyStyles,
+    facetOverrides: { [styledFacet.id]: { color: "#112233", colorOpacity: 1, weight: 6 } },
+  }, borderFacetRegion, hiddenOthers);
+  assert.match(overlappingFacetTikz, /\\draw\[wc\d+, opacity=1\.00, line width=[\d.]+pt\]/,
+    "TikZ should retain facets whose stroke half-width overlaps the export region.");
+
+  const nonOverlappingFacetTikz = buildTikz(diagram, {
+    ...emptyStyles,
+    facetOverrides: { [styledFacet.id]: { color: "#112233", colorOpacity: 1, weight: 2 } },
+  }, borderFacetRegion, hiddenOthers);
+  assert.doesNotMatch(nonOverlappingFacetTikz, /\\draw/,
+    "TikZ should still omit facets whose stroke lies completely outside the export region.");
+
   console.log("Smoke tests passed.");
 } finally {
   await rm(tempDir, { recursive: true, force: true });
