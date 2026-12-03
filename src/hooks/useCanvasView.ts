@@ -57,19 +57,7 @@ export function useCanvasView() {
     setView({ tx: size.width / 2, ty: size.height / 2, zoom: 1 });
   }, [size.height, size.width]);
 
-  const zoomBy = useCallback((factor: number) => {
-    setView((current) => ({ ...current, zoom: clamp(current.zoom * factor, minZoom, maxZoom) }));
-  }, []);
-
-  const screenPoint = useCallback((event: ReactWheelEvent): Vec2 => {
-    const rect = svgRef.current!.getBoundingClientRect();
-    return { x: event.clientX - rect.left, y: event.clientY - rect.top };
-  }, []);
-
-  const onWheel = useCallback((event: ReactWheelEvent) => {
-    event.preventDefault();
-    const point = screenPoint(event);
-    const factor = event.deltaY > 0 ? 0.9 : 1.1;
+  const zoomAt = useCallback((point: Vec2, factor: number) => {
     setView((current) => {
       const nextZoom = clamp(current.zoom * factor, minZoom, maxZoom);
       const worldX = (point.x - current.tx) / current.zoom;
@@ -80,7 +68,18 @@ export function useCanvasView() {
         ty: point.y - worldY * nextZoom,
       };
     });
-  }, [screenPoint]);
+  }, []);
+
+  const zoomBy = (factor: number) => {
+    zoomAt({ x: size.width / 2, y: size.height / 2 }, factor);
+  };
+
+  const onWheel = useCallback((event: ReactWheelEvent) => {
+    event.preventDefault();
+    const rect = svgRef.current!.getBoundingClientRect();
+    const point = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+    zoomAt(point, event.deltaY > 0 ? 0.9 : 1.1);
+  }, [zoomAt]);
 
   return {
     canvasRef,
