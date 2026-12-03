@@ -111,8 +111,11 @@ export function App() {
     if (!pan.current || pan.current.pointerId !== event.pointerId) return;
     const dx = event.clientX - pan.current.x;
     const dy = event.clientY - pan.current.y;
-    if (Math.hypot(dx, dy) < 3 && !pan.current.moved) return;
-    pan.current.moved = true;
+    if (!pan.current.moved) {
+      if (Math.hypot(dx, dy) < 3) return;
+      pan.current.moved = true;
+      lastClick.current = null;
+    }
     scheduleView({ ...pan.current.view, tx: pan.current.view.tx + dx, ty: pan.current.view.ty + dy });
   }, [scheduleView]);
 
