@@ -34,7 +34,9 @@ export function CopyModal({
       await navigator.clipboard.writeText(code);
       setStatus("Copied");
     } catch {
-      setStatus("Copy failed. Select the text manually.");
+      textareaRef.current?.focus();
+      textareaRef.current?.select();
+      setStatus("Use Ctrl+C or ⌘+C to copy the selected text, or choose Download.");
     }
   };
 
@@ -71,10 +73,10 @@ export function CopyModal({
           {previewSvg && (
             <div className="exportPreview" aria-label="SVG preview" dangerouslySetInnerHTML={{ __html: previewSvg }} />
           )}
-          <textarea ref={textareaRef} className="codeBox" readOnly value={code} />
+          <textarea ref={textareaRef} className="codeBox" aria-label="Export code" readOnly value={code} />
         </div>
         <footer className="modalFooter">
-          <span>{status}</span>
+          <span role="status">{status}</span>
           <div className="modalActions">
             <button type="button" onClick={copy}>Copy</button>
             <button type="button" onClick={download}>Download</button>
