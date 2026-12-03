@@ -9,6 +9,7 @@ export function useCanvasView() {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const canvasRef = useRef<HTMLDivElement | null>(null);
   const [size, setSize] = useState({ width: 960, height: 720 });
+  const measuredSize = useRef(size);
   const [view, setView] = useState<View>({ tx: 480, ty: 360, zoom: 1 });
   const pendingView = useRef<View | null>(null);
   const viewFrame = useRef<number | null>(null);
@@ -18,13 +19,20 @@ export function useCanvasView() {
     if (!element) return;
 
     const resize = () => {
-      const rect = element.getBoundingClientRect();
-      setSize({ width: rect.width, height: rect.height });
-      setView((current) => (
-        current.tx === 480 && current.ty === 360
-          ? { ...current, tx: rect.width / 2, ty: rect.height / 2 }
-          : current
-      ));
+      const { width, height } = element.getBoundingClientRect();
+      const dx = (width - measuredSize.current.width) / 2;
+      const dy = (height - measuredSize.current.height) / 2;
+      if (dx === 0 && dy === 0) return;
+
+      measuredSize.current = { width, height };
+      const shiftView = (current: View): View => ({
+        ...current,
+        tx: current.tx + dx,
+        ty: current.ty + dy,
+      });
+      if (pendingView.current) pendingView.current = shiftView(pendingView.current);
+      setSize(measuredSize.current);
+      setView(shiftView);
     };
 
     const observer = new ResizeObserver(resize);
